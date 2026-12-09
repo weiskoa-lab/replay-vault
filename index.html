@@ -609,5 +609,21 @@ document.addEventListener('keydown',e=>{
 renderShelf();sync();
 }
 </script>
+<script>
+/* If this page is opened from a file on your computer (or inside Claude), the other pages aren't next to it.
+   Send links between the Vault, Big House 3D and Sources & rights to the live site instead. */
+(function(){
+  var LIVE='https://weiskoa-lab.github.io/replay-vault/';
+  if(location.protocol!=='file:'&&/github\.io$/i.test(location.hostname))return;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;
+    var h=a.getAttribute('href');if(h.indexOf(LIVE)===0)h=h.slice(LIVE.length)||'./';
+    var m=/^(\.\/|index\.html|stadium-3d\.html|rights\.html)(#.*)?$/.exec(h);if(!m)return;
+    e.preventDefault();
+    var url=LIVE+(m[1]==='./'||m[1]==='index.html'?'':m[1])+(m[2]||'');
+    if(location.protocol==='file:')location.href=url;else window.open(url,'_blank','noopener');
+  },true);
+})();
+</script>
 </body>
 </html>
