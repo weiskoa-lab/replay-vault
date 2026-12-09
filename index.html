@@ -430,6 +430,13 @@ function paintStadium(th,cvs,boardEl){
   for(let k=0;k<=20;k++){const z=gn+k*4.572;quad([[-FW,fy,z-.06],[FW,fy,z-.06],[FW,fy,z+.06],[-FW,fy,z+.06]],'rgba(245,248,240,.9)');
     for(let j=1;j<5;j++){const zz=z+j*.9144;if(k<20){for(const hx of [-3.08,3.08])quad([[hx-.3,fy,zz-.05],[hx+.3,fy,zz-.05],[hx+.3,fy,zz+.05],[hx-.3,fy,zz+.05]],'rgba(245,248,240,.8)')}}}
   line(-FW,ZN,-FW,ZF,.1);line(FW,ZN,FW,ZF,.1);quad([[-FW,fy,ZF-.1],[FW,fy,ZF-.1],[FW,fy,ZF+.1],[-FW,fy,ZF+.1]],'rgba(245,248,240,.9)');
+  // far end zone lettering, painted flat on the turf
+  {const tw=1200,thh=260,tc=document.createElement('canvas');tc.width=tw;tc.height=thh;const t=tc.getContext('2d');
+    t.font='400 250px Graduate,"Barlow Condensed",serif';t.textAlign='center';t.textBaseline='middle';
+    const mw=t.measureText('MICHIGAN').width;t.translate(tw/2,thh/2+10);t.scale(Math.min(1,(tw-40)/mw),1);
+    t.lineWidth=5;t.strokeStyle='#f5f8f0';t.strokeText('MICHIGAN',0,0);t.fillStyle='#ffcb05';t.fillText('MICHIGAN',0,0);
+    const p0=P(-22,fy,ZF-.5),p1=P(22,fy,ZF-.5),p2=P(-22,fy,gl+.5);
+    if(p0&&p1&&p2){g.save();g.setTransform(dpr*(p1[0]-p0[0])/tw,dpr*(p1[1]-p0[1])/tw,dpr*(p2[0]-p0[0])/thh,dpr*(p2[1]-p0[1])/thh,dpr*p0[0],dpr*p0[1]);g.globalAlpha=.95;g.drawImage(tc,0,0);g.restore()}}
   // press box (left side, above the rim)
   const sx=-(FW+D0+topRow*RD)-2,pb=(z0,z1,y0,y1,f)=>quad([[sx,y0,z0],[sx,y0,z1],[sx,y1,z1],[sx,y1,z0]],f);
   pb(-20,85,rimH,rimH+19,'#1a1f29');pb(-20,85,rimH+7,rimH+12,'#c9a55a');pb(-20,85,rimH+7.6,rimH+11.4,'#e8cf8e');
@@ -491,6 +498,7 @@ function paintStadium(th,cvs,boardEl){
 const heroSec=document.querySelector('.player');
 function drawHero(){paintStadium(heroSec,$('#heroStad'),$('#heroBoard'))}
 const heroRO=new ResizeObserver(()=>{clearTimeout(heroRO.t);heroRO.t=setTimeout(drawHero,150)});heroRO.observe(heroSec);
+if(document.fonts&&document.fonts.load)document.fonts.load('40px Graduate').then(()=>{drawHero();drawStadium()}).catch(()=>{});
 function startFlashes(){
   cancelAnimationFrame(flashRaf);const f=flashC.getContext('2d'),dpr=flashC.width/Math.max(1,flashC.clientWidth);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches||!seatsSample.length)return;
