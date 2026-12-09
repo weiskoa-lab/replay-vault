@@ -55,7 +55,7 @@ button,input{font:inherit}button{cursor:pointer}
 #cv{display:none}#screen.is3d #cv{display:block}#screen.is3d video{visibility:hidden}
 .led{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle,transparent 52%,rgba(0,0,0,.42) 58%) 0 0/4px 4px,repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
 body.theatre .led{display:block}
-.empty{position:absolute;inset:0;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;padding:20px;background:radial-gradient(ellipse at 50% 120%,#0b4a8a,#00162b 70%)}
+.empty{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;padding:20px;background:radial-gradient(ellipse at 50% 120%,#0b4a8a,#00162b 70%)}
 .empty h2{font-size:clamp(26px,4vw,40px)}.empty p{margin:0;color:#c9d6e6}
 .empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .empty .btn.ghost{color:#fff;border-color:#4b74a3}
@@ -204,41 +204,24 @@ footer{padding:18px max(5vw,16px);font-size:14px;color:var(--mute);text-align:ce
 <style>
 #theatre{position:fixed;inset:0;z-index:40;overflow:hidden;background:#020814}
 #theatre[hidden]{display:none}
-.sky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,#14345e 0%,#061429 55%,#020814 100%)}
-.beam{position:absolute;top:-10%;width:40vw;height:90vh;background:linear-gradient(180deg,rgba(255,250,220,.22),transparent 70%);filter:blur(6px)}
-.beam.l{left:-8vw;transform:rotate(-28deg);transform-origin:top left}.beam.r{right:-8vw;transform:rotate(28deg);transform-origin:top right}
-.bowl{position:absolute;left:0;right:0;bottom:0;height:52vh;width:100%}
-.field{position:absolute;left:-20%;right:-20%;bottom:-6vh;height:16vh;background:repeating-linear-gradient(90deg,#2f8a3a 0 4.5%,#277a31 4.5% 9%);transform:perspective(300px) rotateX(55deg);transform-origin:bottom}
-.board{position:absolute;left:50%;top:clamp(14px,4vh,48px);transform:translateX(-50%);width:min(90vw,calc((100vh - 190px) * 16 / 9));display:grid;gap:0}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#flash{pointer-events:none}
+.board{position:absolute;left:50%;top:clamp(10px,3vh,36px);transform:translateX(-50%);width:min(62vw,calc((54vh - 60px) * 16 / 9));display:grid;gap:0;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
 .btop{background:var(--blue);color:var(--maize);text-align:center;font:800 clamp(18px,3vw,34px)/1.1 "Barlow Condensed",sans-serif;padding:8px 12px;border:4px solid #1b1f26;border-bottom:0;border-radius:12px 12px 0 0;box-shadow:inset 0 -3px 0 var(--maize)}
 .jumbo{padding:clamp(6px,1vw,12px);background:#15181e;border:4px solid #1b1f26;box-shadow:0 0 90px rgba(110,160,255,.35),0 0 0 2px var(--maize)}
 .jumbo #screen{border-radius:2px;box-shadow:none}
 .tick{background:#000;color:var(--maize);border:4px solid #1b1f26;border-top:0;overflow:hidden;white-space:nowrap;font:700 clamp(14px,1.8vw,20px)/2 "Barlow Condensed",sans-serif;border-radius:0 0 8px 8px}
 .tick span{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
 @keyframes tick{to{transform:translateX(-100%)}}
-.legs{height:clamp(30px,8vh,90px);display:flex;justify-content:space-between;padding:0 18%}
-.legs i{width:clamp(10px,1.4vw,20px);background:linear-gradient(90deg,#0c0f14,#2a2f38,#0c0f14)}
+.legs{height:clamp(14px,3.5vh,40px);display:flex;justify-content:space-between;padding:0 14%;background:linear-gradient(#0b0d12,#1a1e26 60%,#2a2f38)}
+.legs i{width:clamp(8px,1vw,14px);background:linear-gradient(90deg,#3a404b,#5a616d,#3a404b)}
 #exitT{position:absolute;top:12px;right:12px;z-index:5}
 body.theatre{overflow:hidden}
+@media (max-aspect-ratio:1/1){.board{width:94vw;top:72px}.btop{font-size:18px}}
 </style>
 <div id="theatre" hidden aria-label="Theatre mode">
-  <div class="sky"></div><div class="beam l"></div><div class="beam r"></div>
-  <svg class="bowl" viewBox="0 0 1600 500" preserveAspectRatio="none" aria-hidden="true">
-    <defs>
-      <pattern id="crowd" width="18" height="14" patternUnits="userSpaceOnUse">
-        <circle cx="4" cy="5" r="3.2" fill="#ffcb05"/><circle cx="13" cy="4" r="3.2" fill="#1d4f8a"/>
-        <circle cx="8" cy="11" r="3.2" fill="#e9eef5"/><circle cx="17" cy="11" r="3.2" fill="#ffcb05"/>
-      </pattern>
-      <linearGradient id="dim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#020814" stop-opacity=".75"/><stop offset=".6" stop-color="#020814" stop-opacity=".25"/><stop offset="1" stop-color="#020814" stop-opacity=".55"/></linearGradient>
-    </defs>
-    <path d="M0 90 Q800 -10 1600 90 L1600 500 L0 500Z" fill="#0b1626"/>
-    <path d="M0 110 Q800 10 1600 110 L1600 500 L0 500Z" fill="url(#crowd)"/>
-    <path d="M0 110 Q800 10 1600 110 L1600 500 L0 500Z" fill="url(#dim)"/>
-    <g stroke="#0b1626" stroke-width="5" fill="none" opacity=".8">
-      <path d="M0 200 Q800 110 1600 200"/><path d="M0 300 Q800 215 1600 300"/><path d="M0 400 Q800 320 1600 400"/>
-    </g>
-  </svg>
-  <div class="field"></div>
+  <canvas class="scene" id="stad" aria-hidden="true"></canvas>
+  <canvas class="scene" id="flash" aria-hidden="true"></canvas>
   <div class="board">
     <div class="btop">Michigan Stadium · The Big House</div>
     <div class="jumbo" id="jumbo"></div>
@@ -386,11 +369,115 @@ function frame3d(){
     cx.drawImage(L,0,0);cx.globalCompositeOperation='lighter';cx.drawImage(R,0,0);cx.globalCompositeOperation='source-over'}
 }
 
+
+/* ---- Theatre: Big House at night, drawn in perspective ---- */
+const stad=$('#stad'),flashC=$('#flash');let seatsSample=[],flashRaf=0,flashes=[];
+function drawStadium(){
+  const th=$('#theatre');if(th.hidden)return;
+  const W=th.clientWidth,H=th.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);
+  for(const c of [stad,flashC]){c.width=Math.round(W*dpr);c.height=Math.round(H*dpr)}
+  const g=stad.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const tr=th.getBoundingClientRect(),br=document.querySelector('.board').getBoundingClientRect();
+  const rimY=br.bottom-tr.top-2;
+  // camera: 14 m up, looking 13 deg down the field toward the far end zone
+  const h=17,p=9*Math.PI/180,cp=Math.cos(p),sp=Math.sin(p),F=Math.max(W*0.5,H*0.8),OFF=40;
+  const FW=24.4,ZF=75,ZN=-35,R=72,D0=6,RD=0.85,RH=0.44,topRow=R-1;
+  const rimH=-h+1.2+topRow*RH+1.4,rimZ=ZF+D0+topRow*RD;
+  const n0=(rimH*cp+(rimZ+OFF)*sp)/(-rimH*sp+(rimZ+OFF)*cp);const cy=rimY+F*n0;
+  const P=(x,Y,z)=>{z+=OFF;const zz=-Y*sp+z*cp;if(zz<1.5)return null;const yy=Y*cp+z*sp;return [W/2+F*x/zz,cy-F*yy/zz,zz]};
+  // sky
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#01040b');gr.addColorStop(.45,'#071a35');gr.addColorStop(1,'#0c2443');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  let rnd=1;const rand=()=>(rnd=(rnd*16807)%2147483647)/2147483647;
+  for(let i=0;i<140;i++){g.fillStyle=`rgba(255,255,255,${.15+rand()*.4})`;g.fillRect(rand()*W,rand()*H*.45,1,1)}
+  // ground under everything (concourse darkness)
+  g.fillStyle='#05080f';
+  // field
+  const quad=(pts,fill)=>{const q=pts.map(a=>P(...a));if(q.some(v=>!v))return;g.beginPath();g.moveTo(q[0][0],q[0][1]);for(const v of q.slice(1))g.lineTo(v[0],v[1]);g.closePath();g.fillStyle=fill;g.fill()};
+  const fy=-h;quad([[-(FW+D0+R*RD),fy,ZN-40],[FW+D0+R*RD,fy,ZN-40],[FW+D0+R*RD,fy,ZF+D0+R*RD],[-(FW+D0+R*RD),fy,ZF+D0+R*RD]],'#0d1a24');quad([[-FW-D0,fy,ZN-6],[FW+D0,fy,ZN-6],[FW+D0,fy,ZF+D0],[-FW-D0,fy,ZF+D0]],'#1d5e2a');
+  const gl=ZF-9.14,gn=gl-91.44;
+  for(let k=0;k<20;k++){const z0=gn+k*4.572;quad([[-FW,fy,z0],[FW,fy,z0],[FW,fy,z0+4.572],[-FW,fy,z0+4.572]],k%2?'#2c7a34':'#2a7331')}
+  quad([[-FW,fy,gl],[FW,fy,gl],[FW,fy,ZF],[-FW,fy,ZF]],'#12346b');quad([[-FW,fy,ZN],[FW,fy,ZN],[FW,fy,gn],[-FW,fy,gn]],'#12346b');
+  const line=(x0,z0,x1,z1,w)=>quad([[x0-w,fy,z0],[x0+w,fy,z0],[x1+w,fy,z1],[x1-w,fy,z1]],'rgba(245,248,240,.92)');
+  for(let k=0;k<=20;k++){const z=gn+k*4.572;quad([[-FW,fy,z-.06],[FW,fy,z-.06],[FW,fy,z+.06],[-FW,fy,z+.06]],'rgba(245,248,240,.9)');
+    for(let j=1;j<5;j++){const zz=z+j*.9144;if(k<20){for(const hx of [-3.08,3.08])quad([[hx-.3,fy,zz-.05],[hx+.3,fy,zz-.05],[hx+.3,fy,zz+.05],[hx-.3,fy,zz+.05]],'rgba(245,248,240,.8)')}}}
+  line(-FW,ZN,-FW,ZF,.1);line(FW,ZN,FW,ZF,.1);quad([[-FW,fy,ZF-.1],[FW,fy,ZF-.1],[FW,fy,ZF+.1],[-FW,fy,ZF+.1]],'rgba(245,248,240,.9)');
+  // press box (left side, above the rim)
+  const sx=-(FW+D0+topRow*RD)-2,pb=(z0,z1,y0,y1,f)=>quad([[sx,y0,z0],[sx,y0,z1],[sx,y1,z1],[sx,y1,z0]],f);
+  pb(-20,85,rimH,rimH+19,'#1a1f29');pb(-20,85,rimH+7,rimH+12,'#c9a55a');pb(-20,85,rimH+7.6,rimH+11.4,'#e8cf8e');
+  for(let z=-18;z<85;z+=3)pb(z,z+.35,rimH+7,rimH+12,'#1a1f29');
+  // crowd, row by row from the top
+  const cols=['#ffcb05','#ffcb05','#ffcb05','#f2c200','#ffd84a','#00274c','#0b3a6e','#1d4f8a','#e9eef5','#c8ced6','#7a1d24','#2b2b2b'];
+  const skin=['#f1c7a3','#d9a57c','#a8724c','#6e4a31','#3e2a1d'];
+  seatsSample=[];
+  for(let r=topRow;r>=0;r--){
+    const d=D0+r*RD,Y=-h+1.2+r*RH,lit=.55+.45*(1-r/R);
+    const segs=[];// perimeter pieces as point generators
+    const step=.55;let arc=0;
+    const seat=(x,z,ang)=>{const v=P(x,Y,z);if(!v)return;const [px,py,zz]=v;if(px<-20||px>W+20||py<-20||py>H+20)return;
+      const s=Math.min(6,F*.5/zz);arc+=step;
+      const aisle=(arc%15)<.9,portal=r>=27&&r<=29&&(arc%34)<2.2;
+      if(portal){g.fillStyle='#030407';g.fillRect(px-s*.6,py-s*1.6,s*1.2,s*2);return}
+      if(aisle){g.fillStyle=`rgba(150,156,166,${.35*lit})`;g.fillRect(px-s*.5,py-s*.3,s,s*.6);return}
+      if(rand()<.05)return;
+      g.globalAlpha=Math.min(1,lit*(.75+rand()*.35));
+      g.fillStyle=cols[(rand()*cols.length)|0];
+      if(s<2.2){g.fillRect(px-s*.45,py-s*.9,Math.max(.8,s*.9),Math.max(.8,s*.9))}
+      else{g.fillRect(px-s*.38,py-s*.95,s*.76,s*.8);g.fillStyle=skin[(rand()*skin.length)|0];g.beginPath();g.arc(px,py-s*1.15,s*.24,0,7);g.fill()}
+      g.globalAlpha=1;if(rand()<.06)seatsSample.push([px,py,s])};
+    for(let z=ZN-30;z<=ZF;z+=step)seat(-(FW+d),z);
+    for(let a=Math.PI;a>=Math.PI/2;a-=step/d)seat(-FW+Math.cos(a)*d,ZF+Math.sin(a)*d);
+    for(let x=-FW;x<=FW;x+=step)seat(x,ZF+d);
+    for(let a=Math.PI/2;a>=0;a-=step/d)seat(FW+Math.cos(a)*d,ZF+Math.sin(a)*d);
+    for(let z=ZF;z>=ZN-30;z-=step)seat(FW+d,z);
+    if(r===0){// field wall
+      g.strokeStyle='#0a1a33';g.lineWidth=2;
+    }
+  }
+  // rim parapet
+  const rimPts=[],dR=D0+topRow*RD,yR=-h+1.2+topRow*RH+.6;
+  for(let z=ZN-30;z<=ZF;z+=2)rimPts.push([-(FW+dR),z]);for(let a=Math.PI;a>=0;a-=.05)rimPts.push([Math.cos(a)*(FW+dR),ZF+Math.sin(a)*dR*.0+ (a<Math.PI&&a>0? Math.sin(a)*dR:0)]);
+  for(let z=ZF;z>=ZN-30;z-=2)rimPts.push([FW+dR,z]);
+  g.lineCap='round';
+  for(let i=1;i<rimPts.length;i++){const a=P(rimPts[i-1][0],yR,rimPts[i-1][1]),b=P(rimPts[i][0],yR,rimPts[i][1]);if(!a||!b)continue;
+    g.strokeStyle='#8d939c';g.lineWidth=Math.max(1,F*1.3/a[2]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+  // light banks on the rim
+  const banks=[[-(FW+dR+1),-10],[-(FW+dR+1),25],[-(FW+dR+1),60],[FW+dR+1,-10],[FW+dR+1,25],[FW+dR+1,60],[-(FW+dR*.95),ZF+dR*.3],[FW+dR*.95,ZF+dR*.3]];
+  const lamps=[];
+  for(const [bx,bz] of banks){const top=rimH+(bx<0&&bz<70?21:8);
+    const c=P(bx,top,bz);if(!c)continue;const s=F/c[2];
+    g.fillStyle='#14171d';g.fillRect(c[0]-s*7,c[1]-s*2.2,s*14,s*4.6);
+    const pole=P(bx,rimH,bz);if(pole){g.strokeStyle='#2a2f38';g.lineWidth=Math.max(1,s*.8);g.beginPath();g.moveTo(c[0],c[1]+s*2.4);g.lineTo(pole[0],pole[1]);g.stroke()}
+    for(let i=0;i<7;i++)for(let j=0;j<2;j++){const lx=c[0]-s*6+i*s*2,ly=c[1]-s*1.2+j*s*2.2;lamps.push([lx,ly,s]);g.fillStyle='#fffbe8';g.beginPath();g.arc(lx,ly,Math.max(1.1,s*.75),0,7);g.fill()}}
+  g.globalCompositeOperation='lighter';
+  for(const [bx,bz] of banks){const c=P(bx,rimH+(bx<0&&bz<70?21:8),bz);if(!c)continue;const rr=F*40/c[2];const rg=g.createRadialGradient(c[0],c[1],0,c[0],c[1],rr);rg.addColorStop(0,'rgba(255,244,210,.18)');rg.addColorStop(1,'rgba(255,244,210,0)');g.fillStyle=rg;g.fillRect(c[0]-rr,c[1]-rr,rr*2,rr*2)}
+  for(const [lx,ly,s] of lamps){const rr=Math.max(10,s*7);const rg=g.createRadialGradient(lx,ly,0,lx,ly,rr);rg.addColorStop(0,'rgba(255,246,214,.22)');rg.addColorStop(1,'rgba(255,246,214,0)');g.fillStyle=rg;g.fillRect(lx-rr,ly-rr,rr*2,rr*2)}
+  // light falling on the field and haze in the air
+  const fc=P(0,fy,(gn+gl)/2)||[W/2,H*.9,40];
+  let hz=g.createRadialGradient(W/2,fc[1],0,W/2,fc[1],W*.7);hz.addColorStop(0,'rgba(255,250,230,.16)');hz.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=hz;g.fillRect(0,0,W,H);
+  hz=g.createLinearGradient(0,rimY-H*.35,0,rimY+H*.1);hz.addColorStop(0,'rgba(120,150,200,0)');hz.addColorStop(.7,'rgba(140,165,210,.10)');hz.addColorStop(1,'rgba(140,165,210,0)');g.fillStyle=hz;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='source-over';
+  const vg=g.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+  startFlashes();
+}
+function startFlashes(){
+  cancelAnimationFrame(flashRaf);const f=flashC.getContext('2d'),dpr=flashC.width/Math.max(1,flashC.clientWidth);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!seatsSample.length)return;
+  let last=0;const tick=t=>{flashRaf=requestAnimationFrame(tick);if($('#theatre').hidden)return cancelAnimationFrame(flashRaf);if(t-last<60)return;last=t;
+    f.setTransform(dpr,0,0,dpr,0,0);f.clearRect(0,0,flashC.width,flashC.height);
+    if(Math.random()<.35)flashes.push({p:seatsSample[(Math.random()*seatsSample.length)|0],life:1});
+    f.globalCompositeOperation='lighter';
+    for(const fl of flashes){const [x,y,s]=fl.p,r=Math.max(3,s*3)*fl.life;const rg=f.createRadialGradient(x,y-s,0,x,y-s,r);rg.addColorStop(0,`rgba(255,255,255,${fl.life})`);rg.addColorStop(1,'rgba(255,255,255,0)');f.fillStyle=rg;f.fillRect(x-r,y-s-r,r*2,r*2);fl.life-=.25}
+    flashes=flashes.filter(fl=>fl.life>0)};
+  flashRaf=requestAnimationFrame(tick);
+}
+const thRO=new ResizeObserver(()=>{clearTimeout(thRO.t);thRO.t=setTimeout(drawStadium,120)});thRO.observe($('#theatre'));
+
 function setMode(m){
   if(m==='3d'&&screen.classList.contains('mv')){showErr('3D needs a video file. Bentley’s player can’t be converted, so this film plays in 2D and Theatre.');return}
   mode=m;cancelAnimationFrame(raf3);
   const th=$('#theatre');
-  if(m==='theatre'){$('#jumbo').appendChild(screen);th.hidden=false;document.body.classList.add('theatre')}
+  if(m==='theatre'){$('#jumbo').appendChild(screen);th.hidden=false;document.body.classList.add('theatre');requestAnimationFrame(()=>requestAnimationFrame(drawStadium))}
   else if(!th.hidden){$('#stageHome').appendChild(screen);th.hidden=true;document.body.classList.remove('theatre');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
   screen.classList.toggle('is3d',m==='3d');if(m==='3d')frame3d();
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
