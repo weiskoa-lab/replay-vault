@@ -170,7 +170,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">
                 <button id="btn-sound" class="tb-btn" onclick="toggleCrowdSound()" title="Crowd noise (made in your browser, no recordings)">🔈 Crowd: Off</button>
                 <button id="btn-quality" class="tb-btn" onclick="toggleQuality()" title="Lower quality runs faster on phones and older laptops">Quality: High</button>
-                <button id="btn-band" class="tb-btn hud-extra" onclick="toggleBand()" title="Show a marching band block on the field">🥁 Band</button>
+                <button id="btn-band" class="tb-btn hud-extra" onclick="toggleBand()" title="Put the marching band on the field playing The Victors">🎺 Band</button>
                 <button id="btn-menu" class="tb-btn md:hidden" onclick="toggleHudMenu()">☰ Menu</button>
             </div>
 
@@ -503,7 +503,7 @@
                 mich: 'off', opp: 'IU', michKit: 'michigan_home', oppKit: 'iu_white',
                 meta: { date: 'Oct 27, 1979 (Homecoming)', venue: 'Michigan Stadium, Ann Arbor', sky: 'day',
                         home: 'MICHIGAN', away: 'INDIANA', hs: 21, as: 21, final: false, finalText: 'Final: Michigan 27, Indiana 21',
-                        qtr: '4TH QTR', clock: '0:06', situation: 'BALL ON IU 45',
+                        qtr: '4TH QTR', clock: '0:06', situation: 'BALL ON IU 45', td: true,
                         note: 'Tied 21-21 with six seconds left, reserve QB John Wangler hit freshman Anthony Carter for 45 yards; Carter eluded three Indiana defenders and scored as time ran out.',
                         film: 'https://bentley.mivideo.it.umich.edu/media/t/1_s6xnxuft',
                         climax: 0.95 },
@@ -528,7 +528,7 @@
                 mich: 'off', opp: 'OSU', michKit: 'michigan_white_97', oppKit: 'osu_scarlet',
                 meta: { date: 'Nov 22, 1997', venue: 'Michigan Stadium, Ann Arbor', sky: 'day',
                         home: 'MICHIGAN', away: 'OHIO STATE', hs: 20, as: 14, final: true,
-                        qtr: '2ND QTR', clock: '3:43', situation: 'PUNT RETURN TD',
+                        qtr: '2ND QTR', clock: '3:43', situation: 'PUNT RETURN TD', td: true,
                         climax: 0.93 },
                 duration: 12.0,
                 ballArc: [
@@ -2844,7 +2844,7 @@
             for (let r = 0; r < BAND_ROWS; r++) for (let c = 0; c < BAND_COLS; c++, i++) {
                 const x = (c - (BAND_COLS - 1) / 2) * 2.0;
                 const z = (r - (BAND_ROWS - 1) / 2) * 1.9 + shift;
-                const bob = Math.abs(Math.sin(t * 5.2 + r * 0.4)) * 0.08;
+                const bob = Math.abs(Math.sin(t * Math.PI / 0.27)) * 0.1; // high step in time with the song
                 _bd.rotation.set(0, Math.cos(t * 0.22) > 0 ? Math.PI : 0, 0);
                 _bd.position.set(x, 0.78 + bob, z); _bd.updateMatrix(); bandBodies.setMatrixAt(i, _bd.matrix);
                 _bd.position.set(x, 1.73 + bob, z); _bd.updateMatrix(); bandHats.setMatrixAt(i, _bd.matrix);
@@ -2861,7 +2861,11 @@
             if (arLandingRing) arLandingRing.visible = !bandOn && showArArc && !lockedPlayer;
             if (bandOn && lockedPlayer) exitPlayerPov();
             document.getElementById('btn-band').classList.toggle('on', bandOn);
-            showToast(bandOn ? 'Marching band on the field (illustrative, not a real formation)' : 'Band off: back to the play');
+            try {
+                if (bandOn) { const len = getBandPlayer().play(); bandAudio.loopAt = performance.now() + (len + 2.5) * 1000; }
+                else if (bandAudio) bandAudio.band.stop();
+            } catch (e) {}
+            showToast(bandOn ? 'The band takes the field and plays "The Victors"' : 'Band off: back to the play');
         }
         function updateRimFlagsAndBand(dt) {
             const t = performance.now() / 1000;
@@ -2869,7 +2873,91 @@
                 f.rotation.y = 0.6 + Math.sin(t * 1.7 + f.userData.phase) * 0.35;
                 f.rotation.x = Math.sin(t * 2.3 + f.userData.phase) * 0.06;
             });
-            if (bandOn) layoutBand(t);
+            if (bandOn) {
+                layoutBand(t);
+                // keep the band playing: start the song again a moment after it ends
+                if (bandAudio && performance.now() > bandAudio.loopAt) { const len = bandAudio.band.play(); bandAudio.loopAt = performance.now() + (len + 2.5) * 1000; }
+            }
+        }
+
+        /* ---- "The Victors" (Louis Elbel, 1898, public domain) played by a band synthesized in the browser.
+           Melody notes come from the 1898 published refrain; the brass, tuba and drum parts are an original
+           simple arrangement. No recording is used. ---- */
+        const VICTORS_MELODY = [[0,4,72],[4,2,68],[6,2,70],[8,2,72],[10,2,68],[12,2,70],[14,2,72],[16,4,73],[20,2,70],[22,2,72],[24,2,73],[26,2,70],[28,2,72],[30,2,73],[32,4,75],[36,3.5,77],[39.5,.5,72],[40,2,72],[42,2,73],[44,2,68],[46,2,70],[48,4,72],[52,2,70],[54,2,68],[56,5,75],
+          [64,4,72],[68,2,68],[70,2,70],[72,2,72],[74,2,68],[76,2,70],[78,2,72],[80,4,73],[84,2,70],[86,2,72],[88,2,73],[90,2,70],[92,2,72],[94,2,73],[96,4,75],[100,3.5,77],[103.5,.5,72],[104,2,72],[106,2,73],[108,2,68],[110,2,70],[112,2,72],[114,2,75],[116,3,72],[119,1,70],[120,6,68]];
+        function createVictorsBand(ctx, out) {
+          const BEAT = 0.135, INTRO = 4; // seconds per quarter note; 4 beats of drums first
+          const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+          let nodes = [], endAt = 0;
+          const master = ctx.createGain(), comp = ctx.createDynamicsCompressor();
+          master.gain.value = 0.55; master.connect(comp); comp.connect(out);
+          const noiseBuf = (() => { const b = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; })();
+          const keep = n => (nodes.push(n), n);
+          function brass(t, dur, midi, vol, bright) {
+            const g = keep(ctx.createGain()), f = keep(ctx.createBiquadFilter());
+            f.type = 'lowpass'; f.Q.value = 1.2;
+            f.frequency.setValueAtTime(600, t); f.frequency.linearRampToValueAtTime(bright, t + 0.04); f.frequency.linearRampToValueAtTime(bright * 0.6, t + Math.max(0.06, dur));
+            g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.025); g.gain.setValueAtTime(vol * 0.8, t + Math.max(0.03, dur - 0.05)); g.gain.linearRampToValueAtTime(0.0001, t + dur + 0.06);
+            f.connect(g); g.connect(master);
+            [-7, 7].forEach(c => { const o = keep(ctx.createOscillator()); o.type = 'sawtooth'; o.frequency.value = mtof(midi); o.detune.value = c; o.connect(f); o.start(t); o.stop(t + dur + 0.1); });
+          }
+          function drum(t, kind) {
+            const s = keep(ctx.createBufferSource()), g = keep(ctx.createGain()), f = keep(ctx.createBiquadFilter());
+            s.buffer = noiseBuf;
+            if (kind === 'kick') { f.type = 'lowpass'; f.frequency.value = 160; g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+              const o = keep(ctx.createOscillator()), og = keep(ctx.createGain()); o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.18); og.gain.setValueAtTime(0.7, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(og); og.connect(master); o.start(t); o.stop(t + 0.25); }
+            else if (kind === 'crash') { f.type = 'highpass'; f.frequency.value = 5000; g.gain.setValueAtTime(0.25, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.9); }
+            else { f.type = 'bandpass'; f.frequency.value = 2200; f.Q.value = 0.8; g.gain.setValueAtTime(kind === 'ghost' ? 0.12 : 0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.1); }
+            s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + 1);
+          }
+          // Pick a chord for each 4-beat bar from the melody notes in it (Ab major harmony)
+          const CHORDS = [[8, [8, 0, 3]], [1, [1, 5, 8]], [3, [3, 7, 10, 1]], [5, [5, 8, 0]], [10, [10, 1, 5]]];
+          function chordRoot(bar) {
+            const pcs = VICTORS_MELODY.filter(n => n[0] >= bar * 4 && n[0] < bar * 4 + 4).map(n => n[2] % 12);
+            let best = CHORDS[0], score = -1;
+            CHORDS.forEach(c => { const s = pcs.filter(p => c[1].includes(p)).length; if (s > score) { score = s; best = c; } });
+            return best[0];
+          }
+          function play() {
+            stop();
+            const t0 = ctx.currentTime + 0.08, start = t0 + INTRO * BEAT;
+            for (let b = 0; b < INTRO; b++) { drum(t0 + b * BEAT, 'snare'); drum(t0 + (b + 0.5) * BEAT, 'ghost'); }
+            drum(start, 'crash');
+            VICTORS_MELODY.forEach(([s, d, m]) => {
+              const t = start + s * BEAT, dur = d * BEAT * 0.92;
+              brass(t, dur, m, 0.11, 2600);      // trumpets
+              brass(t, dur, m - 12, 0.08, 1500); // trombones an octave down
+            });
+            const bars = Math.ceil(126 / 4);
+            for (let bar = 0; bar < bars; bar++) {
+              const r = chordRoot(bar), t = start + bar * 4 * BEAT;
+              brass(t, BEAT * 1.6, 36 + r, 0.12, 500);                  // tuba root
+              brass(t + 2 * BEAT, BEAT * 1.6, 36 + ((r + 7) % 12), 0.1, 500); // tuba fifth
+              drum(t, 'kick'); drum(t + 2 * BEAT, 'kick');
+              for (let k = 1; k < 4; k += 2) drum(t + k * BEAT, 'snare');
+              if (bar % 8 === 0) drum(t, 'crash');
+            }
+            endAt = start + 126 * BEAT + 0.4;
+            drum(endAt - 0.4, 'crash');
+            return endAt - ctx.currentTime;
+          }
+          function stop() {
+            nodes.forEach(n => { try { if (n.stop) n.stop(); n.disconnect(); } catch (e) {} });
+            nodes = []; endAt = 0;
+          }
+          return { play, stop, isPlaying: () => ctx.currentTime < endAt, beat: BEAT };
+        }
+
+        let bandAudio = null;
+        function getBandPlayer() {
+            if (!bandAudio) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                const ctx = new AC(), g = ctx.createGain();
+                g.gain.value = 0.9; g.connect(ctx.destination);
+                bandAudio = { ctx, band: createVictorsBand(ctx, g), loopAt: 0 };
+            }
+            bandAudio.ctx.resume();
+            return bandAudio.band;
         }
 
         // =====================================================================
@@ -2926,6 +3014,14 @@
             const after = u > c ? Math.exp(-(u - c) * 6) : 0;
             const level = bandOn ? 0.12 : 0.04 + 0.22 * build * build + 0.55 * Math.max(peak, after);
             crowdAudio.roar.gain.setTargetAtTime(level, crowdAudio.ctx.currentTime, 0.12);
+            // Michigan touchdown: the band strikes up "The Victors"
+            if (pd.meta.td && !bandOn) {
+                if (u < c - 0.1) pd._victorsDone = false;
+                else if (u >= c + 0.02 && !pd._victorsDone) {
+                    pd._victorsDone = true;
+                    try { getBandPlayer().play(); showToast('Touchdown Michigan! The band plays "The Victors"'); } catch (e) {}
+                }
+            }
         }
 
         // =====================================================================
