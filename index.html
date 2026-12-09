@@ -46,6 +46,594 @@ button,input{font:inherit}button{cursor:pointer}
       <p>Twenty classic Michigan football games from 1933 to 1989, from the Bentley Historical Library’s game films. Watch in standard 2D, 3D, or on the stadium video board.</p>
     </div>
     <div class="gate"><i aria-hidden="true"></i><span id="count">0 of 20 games loaded</span></div>
+    <nav class="vnav"><a href="stadium-3d.html">Big House 3D: relive famous plays</a><a href="rights.html">Sources &amp; rights</a></nav>
+  </div>
+</header>
+
+<style>
+.player{position:relative;overflow:hidden;background:#020814;padding:clamp(18px,3vw,32px) 12px clamp(150px,26vh,280px)}
+.player .scene{position:absolute;inset:0;width:100%;height:100%}
+.heroBoard{position:relative;margin:0 auto;width:min(1060px,94vw);filter:drop-shadow(0 22px 44px rgba(0,0,0,.65))}
+.heroBoard .btop{font-family:Graduate,serif;font-weight:400}
+#stageHome{width:100%;padding:clamp(5px,.8vw,10px);background:#15181e;border:4px solid #1b1f26;box-shadow:0 0 80px rgba(110,160,255,.28),0 0 0 2px var(--maize)}
+#stageHome #screen{border-radius:2px;box-shadow:none}
+.ctlband{background:linear-gradient(#1d232c,#14181f);border-top:6px solid #8d939c;border-bottom:1px solid #000}
+.ctlband .wrap{display:grid;gap:16px}
+#screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;box-shadow:0 18px 50px rgba(0,20,50,.35);width:100%}
+#screen video,#screen canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#cv{display:none}#screen.is3d #cv{display:block}#screen.is3d video{visibility:hidden}
+.led{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(circle,transparent 52%,rgba(0,0,0,.42) 58%) 0 0/4px 4px,repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+body.theatre .led{display:block}
+.empty{position:absolute;inset:0;z-index:4;display:grid;place-content:center;gap:14px;text-align:center;color:#fff;padding:20px;background:radial-gradient(ellipse at 50% 120%,#0b4a8a,#00162b 70%)}
+.empty[hidden]{display:none}
+.empty h2{font-size:clamp(26px,4vw,40px)}.empty p{margin:0;color:#c9d6e6}
+.empty .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.empty .btn.ghost{color:#fff;border-color:#4b74a3}
+.bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:26px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;z-index:3;opacity:0;transition:opacity .25s}
+#screen:hover .bar,#screen:focus-within .bar,#screen.paused .bar{opacity:1}
+.bar button{min-width:44px;min-height:44px;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-weight:700;padding:0 10px}
+.bar input[type=range]{flex:1;accent-color:var(--maize);height:44px}
+.tm{font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.err{position:absolute;top:12px;left:12px;right:12px;z-index:4;background:#7a1020;color:#fff;padding:10px 14px;border-radius:10px;font-size:15px}
+#mv{position:absolute;inset:0;display:none;background:#000;z-index:2}
+#screen.mv #mv{display:block}#screen.mv video,#screen.mv canvas,#screen.mv .bar{display:none}
+#mv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.mvc{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;color:#fff;padding:20px;background:radial-gradient(ellipse at 50% 120%,#0b4a8a,#00162b 70%)}
+.mvc h2{font-size:clamp(24px,3.6vw,36px)}.mvc p{margin:0;color:#c9d6e6;max-width:46ch}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#nowL{color:inherit;font-weight:700;text-decoration-color:var(--maize);text-underline-offset:3px}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.now .sum{margin-top:6px;color:var(--ink);max-width:70ch}#nowP a{color:inherit;font-weight:700;margin-left:10px;text-underline-offset:3px}
+.now h2{font-size:clamp(22px,2.8vw,30px);color:#fff}.now p{margin:2px 0 0;color:var(--mute)}
+.seg{display:inline-flex;background:#05070b;border:2px solid #3a3f47;border-radius:8px;padding:4px;gap:4px;box-shadow:inset 0 0 12px rgba(0,0,0,.8)}
+.seg button{min-height:44px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--ink);font-weight:700}
+.seg button{font-family:Graduate,serif;font-weight:400;letter-spacing:.02em}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--maize);text-shadow:0 0 10px rgba(255,203,5,.6);box-shadow:inset 0 0 0 1px var(--maize)}
+.d3{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;background:#0b0e13;border:2px solid #3a3f47;border-radius:10px;padding:12px 16px}
+.d3[hidden]{display:none}.d3 label{display:flex;gap:8px;align-items:center;font-weight:600}
+.d3 input[type=range]{accent-color:var(--maize);width:160px;height:44px}
+.d3 .note{color:var(--mute);font-size:14px;flex-basis:100%;margin:0}
+.glasses{display:inline-block;width:34px;height:14px;border-radius:7px;background:linear-gradient(90deg,#e0242c 0 46%,#222 46% 54%,#20c4d8 54%)}
+</style>
+<section class="player" aria-label="Video board">
+  <canvas class="scene" id="heroStad" aria-hidden="true"></canvas>
+  <div class="heroBoard" id="heroBoard">
+    <div class="btop">Michigan Stadium · Now Showing</div>
+    <div id="stageHome">
+      <div id="screen" class="paused">
+        <video id="vid" playsinline preload="metadata"></video>
+        <canvas id="cv" aria-label="3D view of the replay"></canvas>
+        <div class="led"></div>
+        <div class="empty" id="empty">
+          <h2>Pick a game to roll the tape</h2>
+          <p>Pick a section below, or try the demo reel to test 3D and theatre mode.</p>
+          <div class="row"><button class="btn" id="demoBtn">Play demo reel</button><button class="btn ghost" id="firstBtn">Add a game</button></div>
+        </div>
+        <div class="err" id="err" hidden></div>
+        <div id="mv"></div>
+        <div class="bar">
+          <button id="pp" aria-label="Play">Play</button>
+          <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Seek">
+          <span class="tm" id="tm">0:00 / 0:00</span>
+          <button id="mute" aria-label="Mute">Sound</button>
+          <button id="fs" aria-label="Full screen">Full</button>
+        </div>
+      </div>
+    </div>
+    <div class="tick"><span class="tickTxt">Go Blue · Pick a game from the sections below · Go Blue</span></div>
+    <div class="legs"><i></i><i></i></div>
+  </div>
+</section>
+<section class="ctlband band" style="padding-block:clamp(18px,2.4vw,28px)">
+  <div class="wrap">
+    <div class="ctl">
+      <div class="now"><h2 id="nowT">Nothing playing</h2><p><span id="nowM">Choose a section below</span> <a id="nowL" target="_blank" rel="noopener" hidden>Watch at Bentley</a> <span id="nowP"></span></p><p id="nowS" class="sum" hidden></p></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <button class="btn" id="t3d" aria-pressed="false">Turn on 3D</button>
+        <div class="seg" role="group" aria-label="Viewing mode">
+          <button data-m="2d" aria-pressed="true">2D standard</button>
+          <button data-m="3d" aria-pressed="false">3D</button>
+          <button data-m="theatre" aria-pressed="false">Theatre</button>
+        </div>
+      </div>
+    </div>
+    <div class="d3" id="d3" hidden>
+      <label>Format
+        <span class="seg" role="group" aria-label="3D format" style="border-width:1px">
+          <button data-f="ana" aria-pressed="true">Red/cyan glasses</button>
+          <button data-f="sbs" aria-pressed="false">Side-by-side (VR)</button>
+        </span>
+      </label>
+      <label for="depth">Depth <input type="range" id="depth" min="0" max="14" value="6"></label>
+      <p class="note"><span class="glasses" aria-hidden="true"></span> Red/cyan mode needs cheap anaglyph glasses (red lens on the left). Side-by-side is for VR headsets and 3D TVs. 3D is built live from the 2D video: the bottom of the frame, nearest the camera, pops forward and the far side of the field sinks back.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.shelf{background:repeating-linear-gradient(180deg,#d4d9df 0 9px,#a9b0b9 9px 13px,#59606b 13px 15px,#2c3139 15px 46px);position:relative}
+.shelf::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,19,37,.55),rgba(8,19,37,.15) 30%,rgba(8,19,37,.15) 70%,rgba(8,19,37,.55))}
+.shelf .wrap{position:relative}
+.shelf .head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:18px;background:rgba(5,8,14,.82);border-left:6px solid var(--maize);padding:12px 18px;border-radius:4px}
+.shelf h2{font-size:clamp(26px,3.2vw,38px);color:#fff}.shelf .head p{margin:0;color:var(--mute)}
+#shelf{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.slot{display:flex;background:linear-gradient(#0d3466,#00274c);border:3px solid var(--maize);border-radius:6px;overflow:hidden;box-shadow:0 8px 18px rgba(0,0,0,.45)}
+.slot.on{box-shadow:0 0 0 3px #fff,0 0 26px rgba(255,203,5,.55)}
+.pick{flex:1;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:12px;text-align:left;padding:10px 12px;border:0;background:transparent;color:#fff;min-height:86px}
+.num{grid-row:1/4;align-self:center;width:56px;height:60px;border-radius:4px;display:grid;place-items:center;align-content:center;background:var(--maize);color:var(--blue);font:400 28px/1 Graduate,serif}
+.num::before{content:"SEC";font:700 10px/1 Barlow,sans-serif;letter-spacing:.12em;margin-bottom:3px}
+.slot.empty{border-style:dashed;opacity:.85}.slot.empty .num{background:transparent;color:var(--maize);border:2px dashed var(--maize)}
+.tt{font-weight:700;line-height:1.25}.slot.empty .tt{color:var(--mute);font-weight:600}
+.mm{font-size:14px;color:#c9d6e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:13px;color:#9fb3c8}.st.ok{color:#ffe27a}
+.d3l{display:flex;align-items:center;justify-content:center;text-align:center;border-left:2px solid rgba(255,203,5,.5);background:var(--maize);color:#00274c;font-weight:800;font-size:12px;line-height:1.15;padding:0 10px;min-width:64px;text-decoration:none}.d3l:hover{background:#fff}
+.vnav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}.vnav a{color:var(--maize);font-weight:700;text-underline-offset:3px}
+footer a{color:var(--maize);font-weight:700}
+.ed{border:0;border-left:2px solid rgba(255,203,5,.5);background:rgba(0,0,0,.2);color:var(--maize);font-weight:700;padding:0 14px;min-width:64px}
+</style>
+<section class="shelf band">
+  <div class="wrap">
+    <div class="head">
+      <h2>Find your section</h2>
+      <p>Each section is one game · Tap to play · Edit to change it</p>
+    </div>
+    <ul id="shelf"></ul>
+  </div>
+</section>
+
+<style>
+.how{position:relative;color:#fff;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.85) calc(10% - 2px) 10%),repeating-linear-gradient(90deg,#2c7a34 0 10%,#276d2e 10% 20%);border-block:10px solid #12346b}
+.how .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
+.how .wrap>div{background:rgba(6,14,26,.86);border-top:4px solid var(--maize);padding:16px 18px;border-radius:4px}
+.how h3{color:var(--maize);font-size:22px;margin-bottom:8px}.how p{margin:0;color:#d6e0ec}
+footer{padding:22px max(5vw,16px);font-size:14px;color:#c9ced6;text-align:center;background:radial-gradient(ellipse at 50% 0%,#2a2f38,#0b0d11 70%);border-top:6px solid #8d939c}
+footer b{display:block;font:400 20px/1.2 Graduate,serif;color:var(--maize);margin-bottom:4px}
+</style>
+<section class="how band">
+  <div class="wrap">
+    <div><h3>Storing 20 games</h3><p>Each slot holds one full replay file (MP4 or WebM). Files are saved in this browser, so they stay after you close the page on this computer. Full games are big, so leave plenty of disk space. Bentley Historical Library films can go in a slot as a MiVideo link and play in Bentley’s own player.</p></div>
+    <div><h3>2D to 3D</h3><p>The 3D button rebuilds every frame into two views, one per eye. Use red/cyan glasses, or switch to side-by-side for a VR headset. Press 3 on your keyboard as a shortcut.</p></div>
+    <div><h3>Theatre mode</h3><p>Puts the game on the video board at Michigan Stadium under the lights, still in 2D. Press T to enter, Esc to leave, and Full for full screen.</p></div>
+  </div>
+</section>
+<footer><b>Go Blue</b>Student IP project. Game films courtesy of the Bentley Historical Library. Only load replays you have the rights to use. <a href="stadium-3d.html">Big House 3D</a> · <a href="rights.html">Sources &amp; rights</a></footer>
+
+<style>
+#modal{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,10,25,.6);padding:16px}
+#modal[hidden]{display:none}
+.card{background:var(--panel);color:var(--ink);border-radius:16px;padding:22px;width:min(100%,480px);display:grid;gap:14px;max-height:92vh;overflow:auto}
+.card h3{font-size:28px}
+.card label{display:grid;gap:4px;font-weight:600}
+.card textarea{resize:vertical;font-family:ui-monospace,monospace;font-size:14px!important}
+.card input[type=text],.card input[type=url],.card textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.card input[type=file]{font-size:15px}
+.card small{color:var(--mute);font-weight:400}
+.card .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+#mmsg{margin:0;font-size:15px;color:var(--mute)}
+.danger{color:light-dark(#a3121f,#ff8a94)!important}
+</style>
+<div id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mh">
+  <form class="card" id="form">
+    <h3 id="mh">Edit slot</h3>
+    <label>Game title <input type="text" id="fTitle" placeholder="e.g. Michigan vs Ohio State" maxlength="80"></label>
+    <label>Season / details <input type="text" id="fMeta" placeholder="e.g. 1997 · Michigan Stadium" maxlength="80"></label>
+    <label>Replay video file <input type="file" id="fFile" accept="video/mp4,video/webm,video/*"><small id="fHave"></small></label>
+    <label>Or a direct video link <input type="url" id="fUrl" placeholder="https://…/game.mp4"><small>Links play once you host this site on your own server. Inside Claude, use files.</small></label>
+    <label>Bentley / MiVideo link <input type="url" id="fMv" placeholder="https://bentley.mivideo.it.umich.edu/media/t/…"><small>Plays in Bentley's own player once you host this site yourself. Works in 2D and Theatre; 3D needs a video file.</small></label>
+    <label>MiVideo embed code (optional) <textarea id="fEmb" rows="2" placeholder="&lt;iframe src=&quot;https://…&quot;&gt;&lt;/iframe&gt;"></textarea><small>Only needed if the film doesn't load: paste the code from MiVideo's Share → Embed.</small></label>
+    <p id="mmsg"></p>
+    <div class="row">
+      <button type="button" class="btn ghost danger" id="clr">Clear slot</button>
+      <span style="display:flex;gap:10px"><button type="button" class="btn ghost" id="cancel">Cancel</button><button class="btn" id="saveB">Save</button></span>
+    </div>
+  </form>
+</div>
+
+<style>
+#theatre{position:fixed;inset:0;z-index:40;overflow:hidden;background:#020814}
+#theatre[hidden]{display:none}
+.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+#flash{pointer-events:none}
+.board{position:absolute;left:50%;top:clamp(10px,3vh,36px);transform:translateX(-50%);width:min(62vw,calc((54vh - 60px) * 16 / 9));display:grid;gap:0;filter:drop-shadow(0 20px 40px rgba(0,0,0,.6))}
+.btop{background:var(--blue);color:var(--maize);text-align:center;font:400 clamp(18px,3vw,34px)/1.1 Graduate,"Barlow Condensed",serif;padding:8px 12px;border:4px solid #1b1f26;border-bottom:0;border-radius:12px 12px 0 0;box-shadow:inset 0 -3px 0 var(--maize)}
+.jumbo{padding:clamp(6px,1vw,12px);background:#15181e;border:4px solid #1b1f26;box-shadow:0 0 90px rgba(110,160,255,.35),0 0 0 2px var(--maize)}
+.jumbo #screen{border-radius:2px;box-shadow:none}
+.tick{background:#000;color:var(--maize);border:4px solid #1b1f26;border-top:0;overflow:hidden;white-space:nowrap;font:700 clamp(14px,1.8vw,20px)/2 "Barlow Condensed",sans-serif;border-radius:0 0 8px 8px}
+.tick span{display:inline-block;padding-left:100%;animation:tick 22s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.legs{height:clamp(14px,3.5vh,40px);display:flex;justify-content:space-between;padding:0 14%;background:linear-gradient(#0b0d12,#1a1e26 60%,#2a2f38)}
+.legs i{width:clamp(8px,1vw,14px);background:linear-gradient(90deg,#3a404b,#5a616d,#3a404b)}
+#exitT{position:absolute;top:12px;right:12px;z-index:5}
+body.theatre{overflow:hidden}
+@media (max-aspect-ratio:1/1){.board{width:94vw;top:72px}.btop{font-size:18px}}
+</style>
+<div id="theatre" hidden aria-label="Theatre mode">
+  <canvas class="scene" id="stad" aria-hidden="true"></canvas>
+  <canvas class="scene" id="flash" aria-hidden="true"></canvas>
+  <div class="board">
+    <div class="btop">Michigan Stadium · The Big House</div>
+    <div class="jumbo" id="jumbo"></div>
+    <div class="tick"><span id="tick">Go Blue · Now showing</span></div>
+    <div class="legs"><i></i><i></i></div>
+  </div>
+  <button class="btn" id="exitT">Exit theatre</button>
+</div>
+
+<script>
+{
+const N=20,KEY='bhv-slots-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vid=$('#vid'),cv=$('#cv'),cx=cv.getContext('2d'),screen=$('#screen');
+const L=document.createElement('canvas'),R=document.createElement('canvas');
+let slots=null;try{slots=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(slots)||slots.length!==N)slots=Array.from({length:N},(_,i)=>({id:'g'+(i+1),title:'',meta:'',url:'',hasFile:false}));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(slots))}catch(e){}};
+const FIND='https://bentley.umich.edu/athdept/football/fbfilms/';
+const GAMES=[{"title": "Michigan vs Minnesota", "meta": "11/18/1933 · T, 0–0", "bids": ["943-642"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_waymb6ro", "parts": [], "sum": "Preserved an undefeated 7–0–1 season and clinched back-to-back national championships under Harry Kipke."}, {"title": "Michigan vs Ohio State", "meta": "11/23/1940 · W, 40–0", "bids": ["943-667"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_lwof56l8", "parts": [], "sum": "Tom Harmon accounted for five touchdowns (three scored, two thrown) in his collegiate finale, earning a standing ovation from the Columbus crowd."}, {"title": "Michigan vs Minnesota", "meta": "10/23/1943 · W, 49–6", "bids": ["943-58", "943-653"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_s6942e3o", "parts": ["https://bentley.mivideo.it.umich.edu/media/t/1_5amsrzov"], "sum": "Ended a nine-game losing streak in the Little Brown Jug rivalry en route to Michigan's first Big Ten title in 10 years."}, {"title": "Michigan vs Southern California (Rose Bowl)", "meta": "1/1/1948 · W, 49–0", "bids": ["943-105", "943-106"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_qha73eiv", "parts": ["https://bentley.mivideo.it.umich.edu/media/t/1_hkvi63gz"], "sum": "Fritz Crisler's 'Mad Magicians' capped a 10–0 national title campaign (1947 season) and broke nine Rose Bowl records."}, {"title": "Michigan vs Minnesota", "meta": "10/23/1948 · W, 27–14", "bids": ["943-112"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_c6sqfcjl", "parts": [], "sum": "Pivotal comeback win during Bennie Oosterbaan's 9–0 national championship debut season."}, {"title": "Michigan vs Ohio State (The Snow Bowl)", "meta": "11/25/1950 · W, 9–3", "bids": ["943-146"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_zrjz2c9i", "parts": [], "sum": "Won in a Columbus blizzard without recording a second-half first down to clinch a Rose Bowl berth."}, {"title": "Michigan vs California (Rose Bowl)", "meta": "1/1/1951 · W, 14–6", "bids": ["943-650", "943-651"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_nzqh9fze", "parts": ["https://bentley.mivideo.it.umich.edu/media/t/1_nvl7d2p0"], "sum": "Scored two fourth-quarter touchdowns to overcome a 6–0 deficit and cap the 1950 season."}, {"title": "Michigan vs Ohio State", "meta": "11/21/1964 · W, 10–0", "bids": ["943-307"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_grelxcm2", "parts": [], "sum": "Shut out the Buckeyes in Columbus to win Michigan's first Big Ten championship in 14 years."}, {"title": "Michigan vs Oregon State (Rose Bowl)", "meta": "1/1/1965 · W, 34–7", "bids": ["943-308"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_woocli5j", "parts": [], "sum": "Fullback Mel Anthony rushed for three touchdowns—including an 84-yard score—to cap Bump Elliott's title season."}, {"title": "Michigan vs Ohio State", "meta": "11/22/1969 · W, 24–12", "bids": ["943-363", "943-659"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_avnpv96o", "parts": ["https://bentley.mivideo.it.umich.edu/media/t/1_3uw1xo6t"], "sum": "First-year coach Bo Schembechler upset #1 OSU, snapping Woody Hayes's 22-game win streak and starting the Ten-Year War."}, {"title": "Michigan vs Ohio State", "meta": "11/24/1973 · T, 10–10", "bids": ["943-409"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_ioj76uc4", "parts": [], "sum": "Battle of undefeated 10–0 rivals that triggered the controversial Big Ten athletic directors' Rose Bowl vote."}, {"title": "Michigan vs Ohio State", "meta": "11/20/1976 · W, 22–0", "bids": ["943-443", "943-709"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_bkbooubo", "parts": ["https://bentley.mivideo.it.umich.edu/media/t/1_qdww6fy1"], "sum": "Shut out the Buckeyes in Columbus to snap a four-game winless streak in the rivalry."}, {"title": "Michigan vs Indiana", "meta": "10/27/1979 · W, 27–21", "bids": ["943-481", "943-720"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_s6xnxuft", "parts": ["https://bentley.mivideo.it.umich.edu/media/t/1_ihyrgzey"], "sum": "Freshman Anthony Carter caught a 45-yard touchdown pass as time expired for one of Michigan Stadium's most famous finishes."}, {"title": "Michigan vs Washington (Rose Bowl)", "meta": "1/1/1981 · W, 23–6", "bids": ["943-694"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_4enrlw7p", "parts": [], "sum": "Delivered Bo Schembechler his first bowl victory after seven consecutive postseason losses."}, {"title": "Michigan vs Miami", "meta": "9/8/1984 · W, 22–14", "bids": ["943-552"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_jzca4lrl", "parts": [], "sum": "Upset the defending national champion #1 Hurricanes in Ann Arbor to open the 1984 season."}, {"title": "Michigan vs Iowa", "meta": "10/19/1985 · L, 10–12", "bids": ["943-569"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_oipkzk3a", "parts": [], "sum": "Classic #1 vs. #2 showdown decided by a last-second Hawkeyes field goal."}, {"title": "Michigan vs Nebraska (Fiesta Bowl)", "meta": "1/1/1986 · W, 27–23", "bids": ["943-576"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_w0fvcyht", "parts": [], "sum": "Erased a 14–3 halftime deficit with 24 unanswered third-quarter points to finish #2 in the AP Poll."}, {"title": "Michigan vs Ohio State", "meta": "11/22/1986 · W, 26–24", "bids": ["943-586"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_be6kcpuh", "parts": [], "sum": "Quarterback Jim Harbaugh backed up his pregame victory 'guarantee' in Columbus to clinch a Rose Bowl trip."}, {"title": "Michigan vs Ohio State", "meta": "11/19/1988 · W, 34–31", "bids": ["943-613"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_udrj4xwq", "parts": [], "sum": "John Kolesar returned a late kickoff and caught the winning touchdown pass with 1:37 left in a Columbus thriller."}, {"title": "Michigan vs Southern California (Rose Bowl)", "meta": "1/2/1989 · W, 22–14", "bids": ["943-615"], "mv": "https://bentley.mivideo.it.umich.edu/media/t/1_f8ubl5qh", "parts": [], "sum": "Rallied from an 11-point halftime deficit behind MVP Leroy Hoard to give Bo Schembechler his second Rose Bowl win."}];
+let seeded2=false;try{seeded2=localStorage.getItem('bhv-seed-3')}catch(e){}
+if(!seeded2){GAMES.forEach((g,i)=>{const s=slots[i];Object.assign(s,{title:g.title,meta:g.meta,bids:g.bids,mv:g.mv,parts:g.parts,sum:g.sum,emb:''})});
+  try{localStorage.setItem('bhv-seed-3','1');localStorage.setItem('bhv-seed-1','1')}catch(e){}save()}
+const SEED='bhv-seed-1';let seeded=false;try{seeded=localStorage.getItem(SEED)}catch(e){}
+if(!seeded){const at=slots.findIndex(s=>!(s.title||s.hasFile||s.url||s.mv));
+  if(at>=0)Object.assign(slots[at],{title:'Michigan vs Ohio State',meta:'Early 1930s · Bentley Historical Library game film',mv:'https://bentley.mivideo.it.umich.edu/media/t/1_pr6ilh98'});
+  save();try{localStorage.setItem(SEED,'1')}catch(e){}}
+const safeLink=u=>/^https:\/\/[^\s"'<>]+$/i.test(u||'')?u:'';
+const onClaude=/claude\.ai|claudeusercontent|anthropic/i.test(location.hostname);
+function embedSrc(s){
+  const m=/src=["']([^"']+)["']/i.exec(s.emb||'');const u=(m?m[1]:(s.emb||'')).trim().replace(/&amp;/g,'&');
+  if(safeLink(u))return u;
+  const id=(/(\d_[a-z0-9]{8})/i.exec(s.mv||'')||[])[1];if(!id)return '';
+  return `https://cdnapisec.kaltura.com/p/1758271/embedPlaykitJs/uiconf_id/56928822?iframeembed=true&entry_id=${id}`;
+}
+const mem={};let dbp=null;
+function db(){if(!dbp)dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('bhv',1);r.onupgradeneeded=()=>r.result.createObjectStore('videos');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
+function tx(mode,fn){return db().then(d=>new Promise((res,rej)=>{const t=d.transaction('videos',mode);const r=fn(t.objectStore('videos'));t.oncomplete=()=>res(r&&r.result);t.onerror=t.onabort=()=>rej(t.error)}))}
+const putVid=(id,b)=>tx('readwrite',s=>s.put(b,id));
+const getVid=id=>tx('readonly',s=>s.get(id));
+const delVid=id=>tx('readwrite',s=>s.delete(id));
+
+let cur=-1,objUrl=null,mode='2d',fmt='ana',depth=6,raf3=0,demoRaf=0,editing=-1;
+const THREE_D={'1_avnpv96o':['pierson69','Pierson’s 1969 punt return'],'1_s6xnxuft':['carter79','Wangler to Carter, 1979']};
+const d3For=s=>{const m=(s.mv||'').match(/1_[a-z0-9]+/i);return m&&THREE_D[m[0]]};
+const filled=s=>s.title||s.hasFile||s.url||s.mv||(s.bids&&s.bids.length);
+const hasVid=s=>s.hasFile||s.url||s.mv;
+function renderShelf(){
+  $('#shelf').innerHTML=slots.map((s,i)=>`<li class="slot${filled(s)?'':' empty'}${i===cur?' on':''}">
+  <button class="pick" data-i="${i}"><span class="num">${i+1}</span><span class="tt">${esc(s.title||'Empty slot')}</span><span class="mm">${esc(s.meta||(filled(s)?'':'Add a full replay'))}</span><span class="st${hasVid(s)?' ok':''}">${s.hasFile?'Video saved':s.mv?'Bentley film '+esc((s.bids||[]).join(' + ')):s.url?'Video link':s.bids&&s.bids.length?'Find on Bentley · '+esc(s.bids.join(', ')):'No video yet'}</span></button>
+  ${d3For(s)?`<a class="d3l" href="stadium-3d.html#${d3For(s)[0]}" title="Relive ${esc(d3For(s)[1])} in the 3D Big House">See it in 3D</a>`:''}<button class="ed" data-e="${i}" aria-label="Edit slot ${i+1}">Edit</button></li>`).join('');
+  $('#count').textContent=`${slots.filter(hasVid).length} of 20 games loaded`;
+}
+function showErr(t){const e=$('#err');e.textContent=t;e.hidden=!t}
+function setNow(t,m,link,s){$('#nowT').textContent=t;$('#nowM').textContent=m+(link?' · Film courtesy of the Bentley Historical Library':'');const a=$('#nowL');a.hidden=!(link&&onClaude);if(link)a.href=link;
+  const P=$('#nowP');P.textContent='';const sm=$('#nowS');sm.hidden=!(s&&s.sum);sm.textContent=(s&&s.sum)||'';
+  if(s&&s.parts)s.parts.forEach((u,k)=>{const l=safeLink(u);if(!l)return;const x=document.createElement('a');x.href=l;x.target='_blank';x.rel='noopener';
+    x.textContent=`Film ${k+2}`+(s.bids&&s.bids[k+1]?` (${s.bids[k+1]})`:'');x.dataset.part=k;P.append(x)});
+  const d3=s&&d3For(s);if(d3){const x=document.createElement('a');x.href='stadium-3d.html#'+d3[0];x.textContent='See '+d3[1]+' in 3D';P.append(x)}const tk=`Go Blue · Now showing: ${t}${m?' · '+m:''} · Go Blue`;$('#tick').textContent=tk;document.querySelectorAll('.tickTxt').forEach(e=>e.textContent=tk)}
+
+async function play(i){
+  const s=slots[i];let src='';showErr('');clearMv();
+  if(s.hasFile){let b=mem[s.id];if(!b){try{b=await getVid(s.id)}catch(e){}}
+    if(b){if(objUrl)URL.revokeObjectURL(objUrl);objUrl=URL.createObjectURL(b);src=objUrl}}
+  if(!src&&s.mv)return playMv(i);
+  if(!src&&s.url)src=s.url;
+  if(!src&&s.bids&&s.bids.length)return showFind(i);
+  if(!src){openEdit(i);$('#mmsg').textContent=s.hasFile?'This video is no longer saved in this browser. Choose the file again.':'Add a video file to play this game.';return}
+  stopDemo();cur=i;vid.srcObject=null;vid.src=src;$('#empty').hidden=true;
+  vid.play().catch(()=>{});setNow(s.title||`Game ${i+1}`,s.meta,safeLink(s.mv),s);renderShelf();
+}
+function clearMv(){screen.classList.remove('mv');$('#mv').textContent=''}
+function mvCard(link){
+  const box=$('#mv');box.textContent='';const c=document.createElement('div');c.className='mvc';
+  const h=document.createElement('h2');h.textContent='Bentley game film';
+  const p=document.createElement('p');p.textContent=onClaude?'Inside Claude, players from other sites are blocked. This film plays right here once you host the site yourself.':'Bentley’s player didn’t load here. Paste the MiVideo embed code into this slot, or watch it on Bentley’s site.';
+  c.append(h,p);
+  if(link){const a=document.createElement('a');a.className='btn';a.href=link;a.target='_blank';a.rel='noopener';a.textContent='Watch at Bentley';c.append(a)}
+  box.append(c);
+}
+function playMv(i,alt){
+  const s=slots[i],link=safeLink(alt||s.mv);
+  stopDemo();vid.pause();vid.removeAttribute('src');vid.load();
+  if(mode==='3d')setMode('2d');
+  cur=i;$('#empty').hidden=true;screen.classList.add('mv');
+  const src=alt?embedSrc({mv:alt}):embedSrc(s);
+  if(onClaude||!src)mvCard(link);
+  else{const f=document.createElement('iframe');f.src=src;f.title=s.title||'Bentley game film';
+    f.allow='autoplay; fullscreen; encrypted-media';f.allowFullscreen=true;$('#mv').textContent='';$('#mv').append(f)}
+  setNow(s.title||`Game ${i+1}`,s.meta,safeLink(s.mv),s);renderShelf();
+}
+document.addEventListener('securitypolicyviolation',e=>{
+  if(screen.classList.contains('mv')&&/frame|child/.test(e.effectiveDirective||e.violatedDirective||''))mvCard(safeLink(slots[cur]&&slots[cur].mv))});
+function showFind(i){
+  const s=slots[i];stopDemo();vid.pause();vid.removeAttribute('src');vid.load();if(mode==='3d')setMode('2d');
+  cur=i;$('#empty').hidden=true;screen.classList.add('mv');const box=$('#mv');box.textContent='';
+  const c=document.createElement('div');c.className='mvc';
+  const h=document.createElement('h2');h.textContent='Film '+s.bids.join(' + ')+' isn\u2019t linked yet';
+  const p=document.createElement('p');p.textContent='Find this film number on Bentley\u2019s game film page, open it, copy its MiVideo link, then paste it into this slot with Edit.';
+  const r=document.createElement('div');r.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
+  const a=document.createElement('a');a.className='btn';a.href=FIND;a.target='_blank';a.rel='noopener';a.textContent='Open Bentley film list';
+  const b=document.createElement('button');b.className='btn ghost';b.style.color='#fff';b.style.borderColor='#4b74a3';b.textContent='Edit slot';b.onclick=()=>openEdit(i);
+  r.append(a,b);c.append(h,p,r);box.append(c);
+  setNow(s.title||`Game ${i+1}`,s.meta,'',s);renderShelf();
+}
+function stopDemo(){cancelAnimationFrame(demoRaf);demoRaf=0;if(vid.srcObject){vid.srcObject.getTracks().forEach(t=>t.stop());vid.srcObject=null}}
+function startDemo(){
+  const c=document.createElement('canvas');c.width=960;c.height=540;const x=c.getContext('2d');const t0=performance.now();
+  const loop=()=>{drawField(x,(performance.now()-t0)/1000);demoRaf=requestAnimationFrame(loop)};
+  try{stopDemo();clearMv();loop();vid.removeAttribute('src');vid.srcObject=c.captureStream(30);vid.muted=true;
+    vid.play().catch(()=>{});cur=-1;$('#empty').hidden=true;showErr('');setNow('Demo reel','Sample animation for testing 3D and theatre');renderShelf()}
+  catch(e){showErr('The demo reel needs a newer browser. Load a game file instead.')}
+}
+function drawField(x,t){
+  const W=960,H=540,top=190,P=y=>360+(y-top)/(H-top)*460;
+  let g=x.createLinearGradient(0,0,0,top);g.addColorStop(0,'#07142a');g.addColorStop(1,'#1c3557');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let r=0;r<12;r++)for(let k=0;k<96;k++){const h=(k*13+r*7)%6;x.fillStyle=h<3?'#ffcb05':h<5?'#174a85':'#e9eef5';x.fillRect(k*10+(r%2)*5,40+r*12,7,8)}
+  x.fillStyle='#2f8a3a';x.beginPath();x.moveTo(W/2-P(top),top);x.lineTo(W/2+P(top),top);x.lineTo(W/2+P(H),H);x.lineTo(W/2-P(H),H);x.fill();
+  x.strokeStyle='rgba(255,255,255,.85)';x.lineWidth=2;
+  for(let u=-1;u<=1.001;u+=.1){x.beginPath();x.moveTo(W/2+u*P(top),top);x.lineTo(W/2+u*P(H),H);x.stroke()}
+  const drift=Math.sin(t*.35)*.25;
+  for(let n=0;n<22;n++){const blue=n<11,k=n%11;
+    const u=drift+(blue?-.05:.05)+Math.sin(t*.8+n*1.9)*.05+(blue?-1:1)*.02*Math.sin(t*2+n);
+    const v=.12+k/11*.8,y=top+v*(H-top),px=W/2+(u+(blue?-.03:.03)*Math.cos(k))*P(y),r=5+v*11;
+    x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(px,y+r*.9,r,r*.35,0,0,7);x.fill();
+    x.fillStyle=blue?'#00274c':'#f2f2f2';x.strokeStyle=blue?'#ffcb05':'#b0121f';x.lineWidth=2+v*2;
+    x.beginPath();x.arc(px,y,r,0,7);x.fill();x.stroke()}
+  x.fillStyle='rgba(0,0,0,.55)';x.fillRect(16,16,210,40);x.fillStyle='#ffcb05';x.font='700 22px Barlow Condensed, sans-serif';x.fillText('DEMO REEL',28,43);
+}
+
+function frame3d(){
+  raf3=requestAnimationFrame(frame3d);
+  const vw=vid.videoWidth,vh=vid.videoHeight;if(!vw||!vh)return;
+  const sc=Math.min(1,1280/vw),w=Math.round(vw*sc),h=Math.round(vh*sc);
+  for(const c of [L,R,cv])if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+  const lx=L.getContext('2d'),rx=R.getContext('2d'),S=48,sh=Math.ceil(h/S),maxd=w*depth/500;
+  for(const c of [lx,rx]){c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,w,h)}
+  try{
+    for(let i=0;i<S;i++){const y=i*sh,hh=Math.min(sh,h-y);if(hh<=0)break;
+      const d=maxd*((y+hh/2)/h-.4);
+      lx.drawImage(vid,0,y/sc,vw,hh/sc,d/2,y,w,hh);rx.drawImage(vid,0,y/sc,vw,hh/sc,-d/2,y,w,hh)}
+  }catch(e){return}
+  cx.globalCompositeOperation='source-over';cx.fillStyle='#000';cx.fillRect(0,0,w,h);
+  if(fmt==='sbs'){cx.drawImage(L,0,0,w,h,0,0,w/2,h);cx.drawImage(R,0,0,w,h,w/2,0,w/2,h)}
+  else{lx.globalCompositeOperation=rx.globalCompositeOperation='multiply';
+    lx.fillStyle='#f00';lx.fillRect(0,0,w,h);rx.fillStyle='#0ff';rx.fillRect(0,0,w,h);
+    cx.drawImage(L,0,0);cx.globalCompositeOperation='lighter';cx.drawImage(R,0,0);cx.globalCompositeOperation='source-over'}
+}
+
+
+/* ---- Theatre: Big House at night, drawn in perspective ---- */
+const stad=$('#stad'),flashC=$('#flash');let seatsSample=[],flashRaf=0,flashes=[];
+function drawStadium(){
+  const th=$('#theatre');if(th.hidden)return;
+  const dpr=Math.min(2,window.devicePixelRatio||1);flashC.width=Math.round(th.clientWidth*dpr);flashC.height=Math.round(th.clientHeight*dpr);
+  seatsSample=paintStadium(th,stad,document.querySelector('#theatre .board'));startFlashes();
+}
+function paintStadium(th,cvs,boardEl){
+  const W=th.clientWidth,H=th.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!W||!H)return [];
+  cvs.width=Math.round(W*dpr);cvs.height=Math.round(H*dpr);
+  const g=cvs.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
+  const tr=th.getBoundingClientRect(),br=boardEl.getBoundingClientRect();
+  const rimY=br.bottom-tr.top-2;
+  // camera: 14 m up, looking 13 deg down the field toward the far end zone
+  const h=17,p=9*Math.PI/180,cp=Math.cos(p),sp=Math.sin(p),F=Math.max(W*0.5,H*0.8),OFF=40;
+  const FW=24.4,ZF=75,ZN=-35,R=72,D0=6,RD=0.85,RH=0.44,topRow=R-1;
+  const rimH=-h+1.2+topRow*RH+1.4,rimZ=ZF+D0+topRow*RD;
+  const n0=(rimH*cp+(rimZ+OFF)*sp)/(-rimH*sp+(rimZ+OFF)*cp);const cy=rimY+F*n0;
+  const P=(x,Y,z)=>{z+=OFF;const zz=-Y*sp+z*cp;if(zz<1.5)return null;const yy=Y*cp+z*sp;return [W/2+F*x/zz,cy-F*yy/zz,zz]};
+  // sky
+  let gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#01040b');gr.addColorStop(.45,'#071a35');gr.addColorStop(1,'#0c2443');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  let rnd=1;const rand=()=>(rnd=(rnd*16807)%2147483647)/2147483647;
+  for(let i=0;i<140;i++){g.fillStyle=`rgba(255,255,255,${.15+rand()*.4})`;g.fillRect(rand()*W,rand()*H*.45,1,1)}
+  // ground under everything (concourse darkness)
+  g.fillStyle='#05080f';
+  // field
+  const quad=(pts,fill)=>{const q=pts.map(a=>P(...a));if(q.some(v=>!v))return;g.beginPath();g.moveTo(q[0][0],q[0][1]);for(const v of q.slice(1))g.lineTo(v[0],v[1]);g.closePath();g.fillStyle=fill;g.fill()};
+  const fy=-h;quad([[-(FW+D0+R*RD),fy,ZN-40],[FW+D0+R*RD,fy,ZN-40],[FW+D0+R*RD,fy,ZF+D0+R*RD],[-(FW+D0+R*RD),fy,ZF+D0+R*RD]],'#0d1a24');quad([[-FW-D0,fy,ZN-6],[FW+D0,fy,ZN-6],[FW+D0,fy,ZF+D0],[-FW-D0,fy,ZF+D0]],'#1d5e2a');
+  const gl=ZF-9.14,gn=gl-91.44;
+  for(let k=0;k<20;k++){const z0=gn+k*4.572;quad([[-FW,fy,z0],[FW,fy,z0],[FW,fy,z0+4.572],[-FW,fy,z0+4.572]],k%2?'#2c7a34':'#2a7331')}
+  quad([[-FW,fy,gl],[FW,fy,gl],[FW,fy,ZF],[-FW,fy,ZF]],'#12346b');quad([[-FW,fy,ZN],[FW,fy,ZN],[FW,fy,gn],[-FW,fy,gn]],'#12346b');
+  const line=(x0,z0,x1,z1,w)=>quad([[x0-w,fy,z0],[x0+w,fy,z0],[x1+w,fy,z1],[x1-w,fy,z1]],'rgba(245,248,240,.92)');
+  for(let k=0;k<=20;k++){const z=gn+k*4.572;quad([[-FW,fy,z-.06],[FW,fy,z-.06],[FW,fy,z+.06],[-FW,fy,z+.06]],'rgba(245,248,240,.9)');
+    for(let j=1;j<5;j++){const zz=z+j*.9144;if(k<20){for(const hx of [-3.08,3.08])quad([[hx-.3,fy,zz-.05],[hx+.3,fy,zz-.05],[hx+.3,fy,zz+.05],[hx-.3,fy,zz+.05]],'rgba(245,248,240,.8)')}}}
+  line(-FW,ZN,-FW,ZF,.1);line(FW,ZN,FW,ZF,.1);quad([[-FW,fy,ZF-.1],[FW,fy,ZF-.1],[FW,fy,ZF+.1],[-FW,fy,ZF+.1]],'rgba(245,248,240,.9)');
+  // far end zone lettering, painted flat on the turf
+  {const tw=1200,thh=260,tc=document.createElement('canvas');tc.width=tw;tc.height=thh;const t=tc.getContext('2d');
+    t.font='400 250px Graduate,"Barlow Condensed",serif';t.textAlign='center';t.textBaseline='middle';
+    const mw=t.measureText('MICHIGAN').width;t.translate(tw/2,thh/2+10);t.scale(Math.min(1,(tw-40)/mw),1);
+    t.lineWidth=5;t.strokeStyle='#f5f8f0';t.strokeText('MICHIGAN',0,0);t.fillStyle='#ffcb05';t.fillText('MICHIGAN',0,0);
+    const p0=P(-22,fy,ZF-.5),p1=P(22,fy,ZF-.5),p2=P(-22,fy,gl+.5);
+    if(p0&&p1&&p2){g.save();g.setTransform(dpr*(p1[0]-p0[0])/tw,dpr*(p1[1]-p0[1])/tw,dpr*(p2[0]-p0[0])/thh,dpr*(p2[1]-p0[1])/thh,dpr*p0[0],dpr*p0[1]);g.globalAlpha=.95;g.drawImage(tc,0,0);g.restore()}}
+  // press box (left side, above the rim)
+  const sx=-(FW+D0+topRow*RD)-2,pb=(z0,z1,y0,y1,f)=>quad([[sx,y0,z0],[sx,y0,z1],[sx,y1,z1],[sx,y1,z0]],f);
+  pb(-20,85,rimH,rimH+19,'#1a1f29');pb(-20,85,rimH+7,rimH+12,'#c9a55a');pb(-20,85,rimH+7.6,rimH+11.4,'#e8cf8e');
+  for(let z=-18;z<85;z+=3)pb(z,z+.35,rimH+7,rimH+12,'#1a1f29');
+  // crowd, row by row from the top
+  const cols=['#ffcb05','#ffcb05','#ffcb05','#f2c200','#ffd84a','#00274c','#0b3a6e','#1d4f8a','#e9eef5','#c8ced6','#7a1d24','#2b2b2b'];
+  const skin=['#f1c7a3','#d9a57c','#a8724c','#6e4a31','#3e2a1d'];
+  const sample=[];
+  for(let r=topRow;r>=0;r--){
+    const d=D0+r*RD,Y=-h+1.2+r*RH,lit=.55+.45*(1-r/R);
+    const segs=[];// perimeter pieces as point generators
+    const step=.55;let arc=0;
+    const seat=(x,z,ang)=>{const v=P(x,Y,z);if(!v)return;const [px,py,zz]=v;if(px<-20||px>W+20||py<-20||py>H+20)return;
+      const s=Math.min(6,F*.5/zz);arc+=step;
+      const aisle=(arc%15)<.9,portal=r>=27&&r<=29&&(arc%34)<2.2;
+      if(portal){g.fillStyle='#030407';g.fillRect(px-s*.6,py-s*1.6,s*1.2,s*2);return}
+      if(aisle){g.fillStyle=`rgba(150,156,166,${.35*lit})`;g.fillRect(px-s*.5,py-s*.3,s,s*.6);return}
+      if(rand()<.05)return;
+      g.globalAlpha=Math.min(1,lit*(.75+rand()*.35));
+      g.fillStyle=cols[(rand()*cols.length)|0];
+      if(s<2.2){g.fillRect(px-s*.45,py-s*.9,Math.max(.8,s*.9),Math.max(.8,s*.9))}
+      else{g.fillRect(px-s*.38,py-s*.95,s*.76,s*.8);g.fillStyle=skin[(rand()*skin.length)|0];g.beginPath();g.arc(px,py-s*1.15,s*.24,0,7);g.fill()}
+      g.globalAlpha=1;if(rand()<.06)sample.push([px,py,s])};
+    for(let z=ZN-30;z<=ZF;z+=step)seat(-(FW+d),z);
+    for(let a=Math.PI;a>=Math.PI/2;a-=step/d)seat(-FW+Math.cos(a)*d,ZF+Math.sin(a)*d);
+    for(let x=-FW;x<=FW;x+=step)seat(x,ZF+d);
+    for(let a=Math.PI/2;a>=0;a-=step/d)seat(FW+Math.cos(a)*d,ZF+Math.sin(a)*d);
+    for(let z=ZF;z>=ZN-30;z-=step)seat(FW+d,z);
+    if(r===0){// field wall
+      g.strokeStyle='#0a1a33';g.lineWidth=2;
+    }
+  }
+  // rim parapet
+  const rimPts=[],dR=D0+topRow*RD,yR=-h+1.2+topRow*RH+.6;
+  for(let z=ZN-30;z<=ZF;z+=2)rimPts.push([-(FW+dR),z]);for(let a=Math.PI;a>=0;a-=.05)rimPts.push([Math.cos(a)*(FW+dR),ZF+Math.sin(a)*dR*.0+ (a<Math.PI&&a>0? Math.sin(a)*dR:0)]);
+  for(let z=ZF;z>=ZN-30;z-=2)rimPts.push([FW+dR,z]);
+  g.lineCap='round';
+  for(let i=1;i<rimPts.length;i++){const a=P(rimPts[i-1][0],yR,rimPts[i-1][1]),b=P(rimPts[i][0],yR,rimPts[i][1]);if(!a||!b)continue;
+    g.strokeStyle='#8d939c';g.lineWidth=Math.max(1,F*1.3/a[2]);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()}
+  // light banks on the rim
+  const banks=[[-(FW+dR+1),-10],[-(FW+dR+1),25],[-(FW+dR+1),60],[FW+dR+1,-10],[FW+dR+1,25],[FW+dR+1,60],[-(FW+dR*.95),ZF+dR*.3],[FW+dR*.95,ZF+dR*.3]];
+  const lamps=[];
+  for(const [bx,bz] of banks){const top=rimH+(bx<0&&bz<70?21:8);
+    const c=P(bx,top,bz);if(!c)continue;const s=F/c[2];
+    g.fillStyle='#14171d';g.fillRect(c[0]-s*7,c[1]-s*2.2,s*14,s*4.6);
+    const pole=P(bx,rimH,bz);if(pole){g.strokeStyle='#2a2f38';g.lineWidth=Math.max(1,s*.8);g.beginPath();g.moveTo(c[0],c[1]+s*2.4);g.lineTo(pole[0],pole[1]);g.stroke()}
+    for(let i=0;i<7;i++)for(let j=0;j<2;j++){const lx=c[0]-s*6+i*s*2,ly=c[1]-s*1.2+j*s*2.2;lamps.push([lx,ly,s]);g.fillStyle='#fffbe8';g.beginPath();g.arc(lx,ly,Math.max(1.1,s*.75),0,7);g.fill()}}
+  g.globalCompositeOperation='lighter';
+  for(const [bx,bz] of banks){const c=P(bx,rimH+(bx<0&&bz<70?21:8),bz);if(!c)continue;const rr=F*40/c[2];const rg=g.createRadialGradient(c[0],c[1],0,c[0],c[1],rr);rg.addColorStop(0,'rgba(255,244,210,.18)');rg.addColorStop(1,'rgba(255,244,210,0)');g.fillStyle=rg;g.fillRect(c[0]-rr,c[1]-rr,rr*2,rr*2)}
+  for(const [lx,ly,s] of lamps){const rr=Math.max(10,s*7);const rg=g.createRadialGradient(lx,ly,0,lx,ly,rr);rg.addColorStop(0,'rgba(255,246,214,.22)');rg.addColorStop(1,'rgba(255,246,214,0)');g.fillStyle=rg;g.fillRect(lx-rr,ly-rr,rr*2,rr*2)}
+  // light falling on the field and haze in the air
+  const fc=P(0,fy,(gn+gl)/2)||[W/2,H*.9,40];
+  let hz=g.createRadialGradient(W/2,fc[1],0,W/2,fc[1],W*.7);hz.addColorStop(0,'rgba(255,250,230,.16)');hz.addColorStop(1,'rgba(255,250,230,0)');g.fillStyle=hz;g.fillRect(0,0,W,H);
+  hz=g.createLinearGradient(0,rimY-H*.35,0,rimY+H*.1);hz.addColorStop(0,'rgba(120,150,200,0)');hz.addColorStop(.7,'rgba(140,165,210,.10)');hz.addColorStop(1,'rgba(140,165,210,0)');g.fillStyle=hz;g.fillRect(0,0,W,H);
+  g.globalCompositeOperation='source-over';
+  const vg=g.createRadialGradient(W/2,H*.55,Math.min(W,H)*.35,W/2,H*.55,Math.max(W,H)*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.55)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+  return sample;
+}
+const heroSec=document.querySelector('.player');
+function drawHero(){paintStadium(heroSec,$('#heroStad'),$('#heroBoard'))}
+const heroRO=new ResizeObserver(()=>{clearTimeout(heroRO.t);heroRO.t=setTimeout(drawHero,150)});heroRO.observe(heroSec);
+if(document.fonts&&document.fonts.load)document.fonts.load('40px Graduate').then(()=>{drawHero();drawStadium()}).catch(()=>{});
+function startFlashes(){
+  cancelAnimationFrame(flashRaf);const f=flashC.getContext('2d'),dpr=flashC.width/Math.max(1,flashC.clientWidth);
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches||!seatsSample.length)return;
+  let last=0;const tick=t=>{flashRaf=requestAnimationFrame(tick);if($('#theatre').hidden)return cancelAnimationFrame(flashRaf);if(t-last<60)return;last=t;
+    f.setTransform(dpr,0,0,dpr,0,0);f.clearRect(0,0,flashC.width,flashC.height);
+    if(Math.random()<.35)flashes.push({p:seatsSample[(Math.random()*seatsSample.length)|0],life:1});
+    f.globalCompositeOperation='lighter';
+    for(const fl of flashes){const [x,y,s]=fl.p,r=Math.max(3,s*3)*fl.life;const rg=f.createRadialGradient(x,y-s,0,x,y-s,r);rg.addColorStop(0,`rgba(255,255,255,${fl.life})`);rg.addColorStop(1,'rgba(255,255,255,0)');f.fillStyle=rg;f.fillRect(x-r,y-s-r,r*2,r*2);fl.life-=.25}
+    flashes=flashes.filter(fl=>fl.life>0)};
+  flashRaf=requestAnimationFrame(tick);
+}
+const thRO=new ResizeObserver(()=>{clearTimeout(thRO.t);thRO.t=setTimeout(drawStadium,120)});thRO.observe($('#theatre'));
+
+function setMode(m){
+  if(m==='3d'&&screen.classList.contains('mv')){showErr('3D needs a video file. Bentley’s player can’t be converted, so this film plays in 2D and Theatre.');return}
+  mode=m;cancelAnimationFrame(raf3);
+  const th=$('#theatre');
+  if(m==='theatre'){$('#jumbo').appendChild(screen);th.hidden=false;document.body.classList.add('theatre');requestAnimationFrame(()=>requestAnimationFrame(drawStadium))}
+  else if(!th.hidden){$('#stageHome').appendChild(screen);th.hidden=true;requestAnimationFrame(drawHero);document.body.classList.remove('theatre');if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}
+  screen.classList.toggle('is3d',m==='3d');if(m==='3d')frame3d();
+  document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('#d3').hidden=m!=='3d';const t=$('#t3d');t.textContent=m==='3d'?'Back to 2D':'Turn on 3D';t.setAttribute('aria-pressed',m==='3d');
+  if(m==='theatre')$('#exitT').focus();
+}
+
+function openEdit(i){
+  editing=i;const s=slots[i];$('#mh').textContent=`Edit slot ${i+1}`;
+  $('#fTitle').value=s.title;$('#fMeta').value=s.meta;$('#fUrl').value=s.url;$('#fMv').value=s.mv||'';$('#fEmb').value=s.emb||'';$('#fFile').value='';
+  $('#fHave').textContent=s.hasFile?'A video is saved. Choose a new file to replace it.':'MP4 or WebM works best.';
+  $('#mmsg').textContent='';$('#modal').hidden=false;$('#fTitle').focus();
+}
+const closeEdit=()=>{$('#modal').hidden=true;editing=-1};
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();if(editing<0)return;const i=editing,s=slots[i],f=$('#fFile').files[0];
+  s.title=$('#fTitle').value.trim();s.meta=$('#fMeta').value.trim();s.url=$('#fUrl').value.trim();{const nv=$('#fMv').value.trim();if(nv!==s.mv)s.parts=[];s.mv=nv}s.emb=$('#fEmb').value.trim();
+  if(f){$('#saveB').disabled=true;$('#mmsg').textContent='Saving video… full games can take a minute.';mem[s.id]=f;s.hasFile=true;
+    try{await putVid(s.id,f);$('#mmsg').textContent=''}catch(err){$('#mmsg').textContent='Saved for this visit only: the browser ran out of storage space.';}
+    $('#saveB').disabled=false}
+  save();renderShelf();const keep=$('#mmsg').textContent;closeEdit();
+  if(f||(s.mv&&!s.hasFile))play(i);if(keep)showErr(keep);
+});
+$('#clr').addEventListener('click',async()=>{if(editing<0)return;const s=slots[editing];
+  try{await delVid(s.id)}catch(e){}delete mem[s.id];Object.assign(s,{title:'',meta:'',url:'',mv:'',emb:'',hasFile:false,bids:[],parts:[],sum:''});if(cur===editing)clearMv();save();renderShelf();closeEdit()});
+$('#cancel').addEventListener('click',closeEdit);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeEdit()});
+
+$('#shelf').addEventListener('click',e=>{const p=e.target.closest('[data-i]'),ed=e.target.closest('[data-e]');
+  if(ed)openEdit(+ed.dataset.e);else if(p)play(+p.dataset.i)});
+$('#nowP').addEventListener('click',e=>{const x=e.target.closest('[data-part]');if(!x||onClaude||cur<0)return;e.preventDefault();playMv(cur,x.href)});
+$('#demoBtn').addEventListener('click',startDemo);
+$('#firstBtn').addEventListener('click',()=>openEdit(Math.max(0,slots.findIndex(s=>!filled(s)))));
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+$('#t3d').addEventListener('click',()=>setMode(mode==='3d'?'2d':'3d'));
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();fmt=b.dataset.f;
+  document.querySelectorAll('[data-f]').forEach(o=>o.setAttribute('aria-pressed',o===b))}));
+$('#depth').addEventListener('input',e=>depth=+e.target.value);
+$('#exitT').addEventListener('click',()=>setMode('2d'));
+
+const fmtT=s=>{if(!isFinite(s))return'live';s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=String(s%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${x}`:`${m}:${x}`};
+function sync(){const d=vid.duration;$('#tm').textContent=`${fmtT(vid.currentTime)} / ${fmtT(d)}`;if(isFinite(d)&&d>0)$('#seek').value=vid.currentTime/d*1000;
+  const p=vid.paused;$('#pp').textContent=p?'Play':'Pause';$('#pp').setAttribute('aria-label',p?'Play':'Pause');screen.classList.toggle('paused',p)}
+['timeupdate','play','pause','loadedmetadata','durationchange'].forEach(ev=>vid.addEventListener(ev,sync));
+vid.addEventListener('error',()=>{if(vid.srcObject||!vid.getAttribute('src'))return;showErr(cur>=0&&!slots[cur].hasFile?'This link could not play here. Links work once the site is hosted on your own server; inside Claude, add the game as a video file.':'This video could not play. Try an MP4 (H.264) or WebM file.')});
+$('#pp').addEventListener('click',()=>{if(!vid.src&&!vid.srcObject)return;vid.paused?vid.play().catch(()=>{}):vid.pause()});
+$('#seek').addEventListener('input',e=>{const d=vid.duration;if(isFinite(d))vid.currentTime=e.target.value/1000*d});
+$('#mute').addEventListener('click',()=>{vid.muted=!vid.muted;$('#mute').textContent=vid.muted?'Muted':'Sound'});
+$('#fs').addEventListener('click',()=>{const el=mode==='theatre'?$('#theatre'):screen;
+  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});else if(el.requestFullscreen)el.requestFullscreen().catch(()=>{})});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if(!$('#modal').hidden)closeEdit();else if(mode==='theatre')setMode('2d');return}
+  if(e.target.closest('input,textarea')||!$('#modal').hidden)return;
+  if(e.key==='3')setMode(mode==='3d'?'2d':'3d');
+  else if(e.key==='t'||e.key==='T')setMode(mode==='theatre'?'2d':'theatre');
+  else if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('#pp').click()}
+});
+renderShelf();sync();
+}
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big House Replay Vault</title>
+<meta name="claude:search" content="A Michigan Stadium themed video library that holds twenty full-game college football replays, each loaded from a video file and saved in the browser. The player switches between standard 2D, a 3D mode (red/cyan anaglyph for 3D glasses or side-by-side for VR headsets) and a theatre mode that shows the game on a stadium video board at night. Slots can also hold Bentley Historical Library MiVideo game films. Maize and blue game-day archive, like a tape room or replay vault.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600;700&family=Graduate&display=swap" rel="stylesheet">
+<style>
+/* VOICE  game day at Michigan Stadium, under the lights
+   IDEA   walk in through the brick wall, sit in the bowl, watch the video board
+   PICTURE the board above a full night crowd, drawn in perspective
+   COLOUR night navy, Michigan blue, maize, brick, limestone, turf green
+   TYPE   Graduate (collegiate block) for signage, Barlow for reading
+   LAYOUT facade header, board + bowl hero, scoreboard controls, section signs on bleachers, field, tunnel footer */
+:root{color-scheme:dark;--bg:#081325;--panel:#0f2747;--ink:#eef2f7;--mute:#a9b8c8;--line:#23456e;--blue:#00274c;--maize:#ffcb05;--turf:#2a7331;--stone:#d9cfbd;--brick:#8b3a26}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Graduate,"Barlow Condensed",serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,input{font:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--maize);outline-offset:2px}
+.btn{min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--maize);background:var(--maize);color:var(--blue);font-weight:700}
+.btn.ghost{background:transparent;color:inherit;border-color:var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.facade{position:relative;color:#fff;background:linear-gradient(180deg,rgba(8,19,37,.15),rgba(8,19,37,.55)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='44'%3E%3Crect width='64' height='44' fill='%23b8ab96'/%3E%3Crect x='1' y='1' width='30' height='20' fill='%238b3a26'/%3E%3Crect x='33' y='1' width='30' height='20' fill='%23933f2a'/%3E%3Crect x='-15' y='23' width='30' height='20' fill='%237f3322'/%3E%3Crect x='17' y='23' width='30' height='20' fill='%23964530'/%3E%3Crect x='49' y='23' width='30' height='20' fill='%23853624'/%3E%3C/svg%3E") 0 0/48px 33px;border-bottom:10px solid var(--stone);box-shadow:inset 0 -14px 0 #b9ad98}
+.facade .wrap{display:grid;gap:14px;justify-items:center;text-align:center;padding:clamp(22px,3.4vw,40px) 14px clamp(26px,3.6vw,44px)}
+.stone{background:linear-gradient(#e8e0d1,#cfc4b0);color:#3b3328;padding:8px clamp(18px,4vw,44px);border-radius:3px;box-shadow:0 2px 0 #a89c86,0 10px 24px rgba(0,0,0,.35);font:400 clamp(14px,1.8vw,20px)/1.2 Graduate,serif;text-shadow:0 1px 0 rgba(255,255,255,.7),0 -1px 0 rgba(0,0,0,.25)}
+.banner{background:var(--blue);border:3px solid var(--maize);border-radius:6px;padding:clamp(12px,2vw,20px) clamp(18px,3vw,36px);box-shadow:0 14px 30px rgba(0,0,0,.45);max-width:860px}
+.banner h1{font-size:clamp(30px,5vw,56px);color:#fff}.banner h1 b{color:var(--maize);font-weight:400}
+.banner p{margin:8px auto 0;color:#c9d6e6;max-width:62ch}
+.gate{display:inline-flex;gap:10px;align-items:center;background:#111;border:2px solid #3a3f47;border-radius:4px;padding:6px 14px;font:400 15px/1.2 Graduate,serif;color:var(--maize);letter-spacing:.02em}
+.gate i{width:8px;height:8px;border-radius:50%;background:#3ddc6a;box-shadow:0 0 8px #3ddc6a}
+</style>
+<header class="facade">
+  <div class="wrap">
+    <div class="stone">Michigan Stadium · Est. 1927</div>
+    <div class="banner">
+      <h1>Big House <b>Replay Vault</b></h1>
+      <p>Twenty classic Michigan football games from 1933 to 1989, from the Bentley Historical Library’s game films. Watch in standard 2D, 3D, or on the stadium video board.</p>
+    </div>
+    <div class="gate"><i aria-hidden="true"></i><span id="count">0 of 20 games loaded</span></div>
   </div>
 </header>
 
